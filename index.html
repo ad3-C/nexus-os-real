@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus OS - Complete Platform</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{font-family:sans-serif;background:#0f172a;color:#e2e8f0;margin:0}
+.glass{background:rgba(30,41,59,0.8);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.1)}
+.tab-active{border-bottom:3px solid #38bdf8;color:#38bdf8}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:100;justify-content:center;align-items:center}
+.modal.active{display:flex}
+.modal-content{background:#1e293b;padding:30px;border-radius:12px;max-width:600px;width:90%;max-height:90vh;overflow-y:auto}
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<header class="glass sticky top-0 z-40 px-4 py-3 flex justify-between items-center">
+<h1 class="text-lg font-bold text-sky-400">🚀 NEXUS OS <span class="text-xs bg-green-900 text-green-300 px-2 py-1 rounded ml-2">LIVE</span></h1>
+<button onclick="openPasswordModal()" class="text-xs bg-slate-700 hover:bg-slate-600 text-white px-3 py-2 rounded">🔐 Settings</button>
+</header>
+
+<nav class="flex border-b border-slate-700 bg-slate-900 overflow-x-auto text-sm">
+<button onclick="switchTab('dashboard')" class="tab-btn tab-active px-4 py-3 font-semibold whitespace-nowrap">📊 Dashboard</button>
+<button onclick="switchTab('ai')" class="tab-btn px-4 py-3 font-semibold whitespace-nowrap">🤖 AI Engine</button>
+<button onclick="switchTab('share')" class="tab-btn px-4 py-3 font-semibold whitespace-nowrap">📤 Share</button>
+<button onclick="switchTab('settle')" class="tab-btn px-4 py-3 font-semibold whitespace-nowrap">💰 Settlement</button>
+<button onclick="switchTab('communicate')" class="tab-btn px-4 py-3 font-semibold whitespace-nowrap">📧 Communicate</button>
+<button onclick="switchTab('strategies')" class="tab-btn px-4 py-3 font-semibold whitespace-nowrap">📈 Strategies</button>
+</nav>
+
+<main class="flex-1 p-4 max-w-6xl mx-auto w-full space-y-4">
+
+<!-- DASHBOARD -->
+<div id="view-dashboard" class="tab-view space-y-4">
+<div class="glass p-4 rounded-lg bg-gradient-to-r from-blue-900/50 to-purple-900/50">
+<h3 class="text-sm font-bold mb-3">💰 Revenue Overview</h3>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+<div class="bg-slate-900/70 p-3 rounded-lg border-l-4 border-sky-500">
+<p class="text-xs text-slate-400">Generated</p>
+<p class="text-2xl font-bold text-sky-400" id="total-generated">₹0</p>
+</div>
+<div class="bg-slate-900/70 p-3 rounded-lg border-l-4 border-green-500">
+<p class="text-xs text-slate-400">Received</p>
+<p class="text-2xl font-bold text-green-400" id="total-received">₹0</p>
+</div>
+<div class="bg-slate-900/70 p-3 rounded-lg border-l-4 border-emerald-500">
+<p class="text-xs text-slate-400">Settled</p>
+<p class="text-2xl font-bold text-emerald-400" id="settled-amount">₹0</p>
+</div>
+<div class="bg-slate-900/70 p-3 rounded-lg border-l-4 border-yellow-500">
+<p class="text-xs text-slate-400">Pending</p>
+<p class="text-2xl font-bold text-yellow-400" id="pending-amount">₹0</p>
+</div>
+</div>
+</div>
+
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">📈 Platform Revenue</h3>
+<canvas id="platformChart" height="100"></canvas>
+<div id="platform-stats" class="space-y-2 mt-3"></div>
+</div>
+</div>
+
+<!-- AI ENGINE -->
+<div id="view-ai" class="tab-view hidden space-y-4">
+<div class="glass p-5 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">🤖 AI Content Generator</h3>
+<input type="text" id="ai-topic" class="w-full bg-slate-900 border border-slate-700 rounded p-3 text-sm text-white mb-3" placeholder="Enter topic...">
+<select id="ai-industry" class="w-full bg-slate-900 border border-slate-700 rounded p-3 text-sm text-white mb-4">
+<option value="Technology">Technology</option>
+<option value="Finance">Finance</option>
+<option value="Health">Health</option>
+<option value="Education">Education</option>
+<option value="Entertainment">Entertainment</option>
+</select>
+<button onclick="generateAI()" id="ai-btn" class="w-full bg-purple-600 text-white p-3 rounded font-semibold">🎯 Generate AI Content</button>
+<div id="ai-result" class="hidden mt-4 bg-slate-900 p-4 rounded-lg">
+<h4 class="font-bold text-white mb-2" id="ai-title"></h4>
+<p class="text-slate-300 text-sm mb-4" id="ai-desc"></p>
+<div class="grid grid-cols-2 gap-3 text-center">
+<div class="bg-slate-800 p-3 rounded"><p class="text-xs text-slate-400">Views</p><p class="font-bold text-sky-400" id="ai-views">0</p></div>
+<div class="bg-slate-800 p-3 rounded"><p class="text-xs text-slate-400">Revenue</p><p class="font-bold text-green-400" id="ai-rev">₹0</p></div>
+</div>
+</div>
+</div>
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">📜 Content History</h3>
+<div id="ai-log" class="space-y-2 max-h-96 overflow-y-auto"></div>
+</div>
+</div>
+
+<!-- SHARE -->
+<div id="view-share" class="tab-view hidden space-y-4">
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">📤 Share to Platforms</h3>
+<select id="share-content" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white mb-3"></select>
+<select id="share-platform" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white mb-4">
+<option value="YouTube">📺 YouTube</option>
+<option value="TikTok">🎵 TikTok</option>
+<option value="Instagram">📸 Instagram</option>
+<option value="X (Twitter)">🐦 X (Twitter)</option>
+<option value="LinkedIn">💼 LinkedIn</option>
+<option value="Facebook">👥 Facebook</option>
+<option value="Medium">📝 Medium</option>
+<option value="Reddit">🔴 Reddit</option>
+</select>
+<button onclick="shareContent()" class="w-full bg-sky-600 text-white p-2 rounded font-semibold">🚀 Share Now</button>
+</div>
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">📋 Shared Content</h3>
+<div id="shared-log" class="space-y-2 max-h-96 overflow-y-auto"></div>
+</div>
+</div>
+
+<!-- SETTLEMENT -->
+<div id="view-settle" class="tab-view hidden space-y-4">
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">💳 Generate Payment Link</h3>
+<div class="space-y-3">
+<input type="number" id="payment-amount" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white" placeholder="Amount in INR" min="1">
+<input type="email" id="customer-email" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white" placeholder="Customer Email (optional)">
+<select id="payment-purpose" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white">
+<option value="consultation">Consultation</option>
+<option value="course">Course/Training</option>
+<option value="product">Product</option>
+<option value="service">Service</option>
+<option value="general">General</option>
+</select>
+<button onclick="createPaymentLink()" id="create-link-btn" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white p-3 rounded font-semibold">🔗 Generate Payment Link</button>
+</div>
+<div id="payment-link-result" class="hidden mt-3 bg-green-900/30 border border-green-500 p-3 rounded">
+<a id="payment-link-url" href="#" target="_blank" class="block bg-slate-900 p-2 rounded text-sky-400 text-xs break-all mb-2"></a>
+<button onclick="copyPaymentLink()" class="w-full bg-sky-600 text-white p-2 rounded text-xs">📋 Copy Link</button>
+</div>
+</div>
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">📜 Payment History</h3>
+<div id="payment-history" class="space-y-2 max-h-64 overflow-y-auto"></div>
+</div>
+</div>
+
+<!-- COMMUNICATE -->
+<div id="view-communicate" class="tab-view hidden space-y-4">
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">📧 Send Communication to Platform</h3>
+<p class="text-xs text-slate-400 mb-3">AI will generate formal communication for payment requests, follow-ups, and negotiations</p>
+<select id="comm-platform" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white mb-3">
+<option value="YouTube">YouTube</option>
+<option value="TikTok">TikTok</option>
+<option value="Instagram">Instagram</option>
+<option value="LinkedIn">LinkedIn</option>
+<option value="Medium">Medium</option>
+</select>
+<select id="comm-type" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white mb-3">
+<option value="payment_request">Payment Request</option>
+<option value="follow_up">Follow Up</option>
+<option value="negotiation">Negotiation</option>
+<option value="inquiry">General Inquiry</option>
+</select>
+<input type="text" id="comm-subject" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white mb-3" placeholder="Subject">
+<input type="number" id="comm-amount" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white mb-3" placeholder="Amount Requested (₹)" step="0.01">
+<textarea id="comm-message" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white mb-3" placeholder="Your message / details..." rows="4"></textarea>
+<button onclick="sendCommunication()" class="w-full bg-purple-600 text-white p-3 rounded font-semibold">📨 Send Communication</button>
+<div id="comm-result" class="hidden mt-3 bg-blue-900/30 border border-blue-500 p-3 rounded">
+<p class="text-xs text-blue-400 mb-2">📧 Generated Communication:</p>
+<pre id="comm-message-display" class="text-xs text-white whitespace-pre-wrap bg-slate-900 p-2 rounded max-h-64 overflow-y-auto"></pre>
+<p class="text-xs text-slate-400 mt-2">Platform Email: <span id="comm-email" class="text-sky-400"></span></p>
+</div>
+</div>
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">📜 Communication History</h3>
+<div id="comm-history" class="space-y-2 max-h-96 overflow-y-auto"></div>
+</div>
+</div>
+
+<!-- STRATEGIES -->
+<div id="view-strategies" class="tab-view hidden space-y-4">
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">📈 AI-Generated Growth Strategies</h3>
+<p class="text-xs text-slate-400 mb-3">Based on your platform performance, here are personalized recommendations</p>
+<div id="strategies-list" class="space-y-3"></div>
+</div>
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">🎯 Best Practices by Platform</h3>
+<div id="platform-best-practices" class="space-y-2"></div>
+</div>
+</div>
+
+</main>
+
+<!-- PASSWORD MODAL -->
+<div id="password-modal" class="modal">
+<div class="modal-content">
+<h2 class="text-xl font-bold text-sky-400 mb-4">🔐 Settings</h2>
+<div class="space-y-3">
+<input type="password" id="current-pwd" class="w-full bg-slate-900 border border-slate-700 rounded p-3 text-sm text-white" placeholder="Current Password">
+<input type="password" id="new-pwd" class="w-full bg-slate-900 border border-slate-700 rounded p-3 text-sm text-white" placeholder="New Password">
+<input type="password" id="confirm-pwd" class="w-full bg-slate-900 border border-slate-700 rounded p-3 text-sm text-white" placeholder="Confirm New Password">
+<button onclick="changePassword()" class="w-full bg-sky-600 text-white p-3 rounded font-semibold">Change Password</button>
+<button onclick="closeModal('password-modal')" class="w-full bg-slate-700 text-white p-2 rounded text-sm">Cancel</button>
+</div>
+</div>
+</div>
+
+<script>
+async function apiCall(endpoint, method='GET', data=null) {
+    const options = {method, headers: {'Content-Type': 'application/json'}};
+    if (data) options.body = JSON.stringify(data);
+    const res = await fetch(endpoint, options);
+    const text = await res.text();
+    
+    // Check if HTML error
+    if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
+        throw new Error("Server error. Check backend logs.");
+    }
+    
+    try {
+        return JSON.parse(text);
+    } catch (e) {
+        throw new Error("Invalid response: " + text.substring(0, 100));
+    }
+}
+
+// DASHBOARD
+async function updateDashboard() {
+    try {
+        const data = await apiCall('/api/dashboard');
+        document.getElementById('total-generated').innerText = '₹' + data.total_generated.toFixed(2);
+        document.getElementById('total-received').innerText = '₹' + data.total_received.toFixed(2);
+        document.getElementById('settled-amount').innerText = '₹' + data.settled.toFixed(2);
+        document.getElementById('pending-amount').innerText = '₹' + data.pending.toFixed(2);
+        
+        let html = '';
+        for (const [platform, stats] of Object.entries(data.platforms)) {
+            html += `<div class="flex justify-between items-center bg-slate-800 p-3 rounded">
+                <span>${stats.icon} ${platform}</span>
+                <span class="text-green-400 font-bold">₹${stats.revenue.toFixed(2)}</span>
+            </div>`;
+        }
+        document.getElementById('platform-stats').innerHTML = html || '<p class="text-xs text-slate-500 text-center">No data yet</p>';
+        
+        if (Object.keys(data.platforms).length > 0) {
+            const ctx = document.getElementById('platformChart').getContext('2d');
+            if (window.myChart) window.myChart.destroy();
+            window.myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(data.platforms),
+                    datasets: [{label: 'Revenue (₹)', data: Object.values(data.platforms).map(x => x.revenue.toFixed(2)), backgroundColor: '#38bdf8'}]
+                },
+                options: {responsive: true, plugins: {legend: {display: false}}}
+            });
+        }
+    } catch(e) { console.error(e); }
+}
+
+// AI
+async function generateAI() {
+    const topic = document.getElementById('ai-topic').value.trim() || "Tech";
+    const industry = document.getElementById('ai-industry').value;
+    const btn = document.getElementById('ai-btn');
+    btn.innerText = "Generating..."; btn.disabled = true;
+    try {
+        const data = await apiCall('/api/generate-ai', 'POST', {topic, industry});
+        if (data.status === 'success') {
+            document.getElementById('ai-result').classList.remove('hidden');
+            document.getElementById('ai-title').innerText = data.title;
+            document.getElementById('ai-desc').innerText = data.description;
+            document.getElementById('ai-views').innerText = data.metrics.views.toLocaleString();
+            document.getElementById('ai-rev').innerText = '₹' + data.metrics.revenue.toFixed(2);
+            loadContentSelect(); loadAILog();
+        }
+    } catch(e) { alert('Error: ' + e.message); }
+    btn.innerText = "🎯 Generate AI Content"; btn.disabled = false;
+}
+
+async function loadAILog() {
+    try {
+        const data = await apiCall('/api/ai-content');
+        document.getElementById('ai-log').innerHTML = data.map(c => 
+            `<div class="bg-slate-800 p-3 rounded">
+                <div class="font-medium text-sm">${c.title}</div>
+                <div class="text-xs text-slate-400">${c.industry}</div>
+                <div class="flex justify-between text-xs mt-1">
+                    <span class="text-sky-400">${c.views.toLocaleString()} views</span>
+                    <span class="text-green-400">₹${c.revenue.toFixed(2)}</span>
+                </div>
+            </div>`
+        ).join('') || '<p class="text-xs text-slate-500 text-center">No content yet</p>';
+    } catch(e) {}
+}
+
+async function loadContentSelect() {
+    try {
+        const data = await apiCall('/api/ai-content');
+        document.getElementById('share-content').innerHTML = data.map(c => 
+            `<option value="${c.id}">${c.title} (₹${c.revenue.toFixed(2)})</option>`
+        ).join('') || '<option>No content</option>';
+    } catch(e) {}
+}
+
+// SHARE
+async function shareContent() {
+    const cid = parseInt(document.getElementById('share-content').value);
+    const platform = document.getElementById('share-platform').value;
+    if (!cid) return alert("Generate content first");
+    try {
+        const data = await apiCall('/api/share-content', 'POST', {content_id: cid, platform});
+        if (data.status === 'success') {
+            alert(`✅ Shared to ${platform}!`);
+            loadSharedLog();
+        }
+    } catch(e) { alert('Error: ' + e.message); }
+}
+
+async function loadSharedLog() {
+    try {
+        const data = await apiCall('/api/shared-content');
+        document.getElementById('shared-log').innerHTML = data.map(s => {
+            const action = s.status === 'pending' 
+                ? `<button onclick="monetizeContent(${s.id})" class="bg-yellow-600 text-white px-2 py-1 rounded text-xs">💰 Monetize</button>`
+                : `<span class="text-green-400 text-xs">✅ ₹${s.actual_revenue.toFixed(2)}</span>`;
+            return `<div class="bg-slate-800 p-3 rounded">
+                <div class="flex justify-between mb-1"><span class="font-medium text-sm">${s.platform}</span>${action}</div>
+                <p class="text-xs text-slate-400">${s.title}</p>
+            </div>`;
+        }).join('') || '<p class="text-xs text-slate-500 text-center">No shares yet</p>';
+    } catch(e) {}
+}
+
+async function monetizeContent(shareId) {
+    const views = parseInt(prompt("Actual views:", "10000"));
+    const revenue = parseFloat(prompt("Revenue (₹):", "50"));
+    if (!views || !revenue) return;
+    try {
+        const data = await apiCall('/api/monetize-content', 'POST', {share_id: shareId, actual_views: views, actual_revenue: revenue});
+        if (data.status === 'success') { alert("✅ Monetized!"); loadSharedLog(); updateDashboard(); }
+    } catch(e) { alert('Error: ' + e.message); }
+}
+
+// PAYMENT
+async function createPaymentLink() {
+    const amount = parseFloat(document.getElementById('payment-amount').value);
+    const email = document.getElementById('customer-email').value;
+    const purpose = document.getElementById('payment-purpose').value;
+    if (!amount || amount <= 0) return alert("Enter valid amount");
+    const btn = document.getElementById('create-link-btn');
+    btn.innerText = "⏳ Generating..."; btn.disabled = true;
+    try {
+        const data = await apiCall('/api/create-payment-link', 'POST', {amount, customer_email: email || null, purpose});
+        if (data.status === 'success') {
+            document.getElementById('payment-link-result').classList.remove('hidden');
+            document.getElementById('payment-link-url').href = data.payment_link_url;
+            document.getElementById('payment-link-url').innerText = data.payment_link_url;
+            alert(`✅ Link Generated: ₹${amount}`);
+            loadPaymentHistory();
+        }
+    } catch(e) { alert("Error: " + e.message); }
+    btn.innerText = "🔗 Generate Payment Link"; btn.disabled = false;
+}
+
+function copyPaymentLink() {
+    navigator.clipboard.writeText(document.getElementById('payment-link-url').href);
+    alert("✅ Copied!");
+}
+
+async function loadPaymentHistory() {
+    try {
+        const data = await apiCall('/api/payments');
+        document.getElementById('payment-history').innerHTML = data.map(p => {
+            const color = p.status === 'paid' ? 'text-green-400' : 'text-yellow-400';
+            return `<div class="bg-slate-800 p-3 rounded">
+                <div class="flex justify-between"><span class="font-bold">₹${p.amount.toFixed(2)}</span><span class="${color} text-xs">${p.status}</span></div>
+                <div class="text-xs text-slate-400">${p.purpose} | ${p.created_at}</div>
+            </div>`;
+        }).join('') || '<p class="text-xs text-slate-500 text-center">No payments yet</p>';
+    } catch(e) {}
+}
+
+// COMMUNICATION
+async function sendCommunication() {
+    const platform = document.getElementById('comm-platform').value;
+    const type = document.getElementById('comm-type').value;
+    const subject = document.getElementById('comm-subject').value;
+    const amount = parseFloat(document.getElementById('comm-amount').value) || 0;
+    const message = document.getElementById('comm-message').value;
+    
+    if (!subject || !message) return alert("Fill subject and message");
+    
+    try {
+        const data = await apiCall('/api/communication/send', 'POST', {
+            platform, communication_type: type, subject, message, amount_requested: amount
+        });
+        
+        if (data.status === 'success') {
+            document.getElementById('comm-result').classList.remove('hidden');
+            document.getElementById('comm-message-display').innerText = data.message;
+            document.getElementById('comm-email').innerText = data.platform_email;
+            alert("✅ Communication sent!");
+            loadCommHistory();
+        }
+    } catch(e) { alert("Error: " + e.message); }
+}
+
+async function loadCommHistory() {
+    try {
+        const data = await apiCall('/api/communications');
+        document.getElementById('comm-history').innerHTML = data.map(c => {
+            const statusColor = c.status === 'resolved' ? 'text-green-400' : (c.status === 'responded' ? 'text-blue-400' : 'text-yellow-400');
+            return `<div class="bg-slate-800 p-3 rounded">
+                <div class="flex justify-between mb-1">
+                    <span class="font-medium text-sm">${c.platform} - ${c.type.replace('_', ' ')}</span>
+                    <span class="${statusColor} text-xs">${c.status}</span>
+                </div>
+                <p class="text-xs text-slate-400 mb-1">${c.subject}</p>
+                <div class="flex justify-between text-xs">
+                    <span>Requested: ₹${c.amount_requested.toFixed(2)}</span>
+                    <span class="text-slate-500">${c.sent_at}</span>
+                </div>
+                ${c.status === 'sent' ? `<button onclick="markResolved(${c.id}, ${c.amount_requested})" class="mt-2 bg-green-600 text-white px-2 py-1 rounded text-xs">Mark as Received</button>` : ''}
+            </div>`;
+        }).join('') || '<p class="text-xs text-slate-500 text-center">No communications yet</p>';
+    } catch(e) {}
+}
+
+async function markResolved(commId, amount) {
+    if (!confirm(`Mark as received? Amount: ₹${amount}`)) return;
+    try {
+        const data = await apiCall(`/api/communication/update/${commId}?status=resolved&amount_received=${amount}`, 'POST');
+        if (data.status === 'success') {
+            alert("✅ Payment marked as received!");
+            loadCommHistory();
+            updateDashboard();
+        }
+    } catch(e) { alert("Error: " + e.message); }
+}
+
+// STRATEGIES
+async function loadStrategies() {
+    try {
+        const data = await apiCall('/api/strategies');
+        document.getElementById('strategies-list').innerHTML = data.map(s => {
+            const priorityColor = s.priority === 'high' ? 'border-red-500' : (s.priority === 'medium' ? 'border-yellow-500' : 'border-green-500');
+            return `<div class="bg-slate-800 p-4 rounded border-l-4 ${priorityColor}">
+                <div class="flex justify-between mb-2">
+                    <span class="font-bold text-sm">${s.title}</span>
+                    <span class="text-xs bg-slate-900 px-2 py-1 rounded">${s.platform}</span>
+                </div>
+                <p class="text-xs text-slate-300">${s.description}</p>
+                <div class="mt-2 text-xs text-slate-500">Priority: ${s.priority.toUpperCase()}</div>
+            </div>`;
+        }).join('');
+        
+        // Load platform best practices
+        const platforms = ['YouTube', 'TikTok', 'Instagram', 'LinkedIn'];
+        let practicesHtml = '';
+        for (const platform of platforms) {
+            try {
+                const info = await apiCall(`/api/platform-info/${platform}`);
+                practicesHtml += `<div class="bg-slate-800 p-3 rounded">
+                    <p class="font-bold text-sm mb-2">${platform}</p>
+                    <p class="text-xs text-slate-400 mb-1">Contact: ${info.contact_email}</p>
+                    <p class="text-xs text-slate-400 mb-2">Payment: ${info.payment_cycle}</p>
+                    <ul class="text-xs text-slate-300 space-y-1">
+                        ${info.best_practices.map(p => `<li>• ${p}</li>`).join('')}
+                    </ul>
+                </div>`;
+            } catch(e) {}
+        }
+        document.getElementById('platform-best-practices').innerHTML = practicesHtml;
+    } catch(e) { console.error(e); }
+}
+
+// PASSWORD
+function openPasswordModal() {
+    document.getElementById('password-modal').classList.add('active');
+}
+
+async function changePassword() {
+    const current = document.getElementById('current-pwd').value;
+    const newPwd = document.getElementById('new-pwd').value;
+    const confirm = document.getElementById('confirm-pwd').value;
+    
+    if (!current || !newPwd || !confirm) return alert("Fill all fields");
+    if (newPwd !== confirm) return alert("Passwords don't match");
+    if (newPwd.length < 6) return alert("Password must be at least 6 characters");
+    
+    try {
+        const data = await apiCall('/api/auth/change-password', 'POST', {
+            current_password: current,
+            new_password: newPwd
+        });
+        
+        if (data.status === 'success') {
+            alert("✅ Password changed successfully!");
+            closeModal('password-modal');
+            document.getElementById('current-pwd').value = '';
+            document.getElementById('new-pwd').value = '';
+            document.getElementById('confirm-pwd').value = '';
+        }
+    } catch(e) { alert("Error: " + e.message); }
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+}
+
+function switchTab(tabId) {
+    document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+    document.getElementById('view-' + tabId).classList.remove('hidden');
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('tab-active'));
+    event.target.classList.add('tab-active');
+    
+    if (tabId === 'ai') loadAILog();
+    if (tabId === 'share') { loadContentSelect(); loadSharedLog(); }
+    if (tabId === 'settle') loadPaymentHistory();
+    if (tabId === 'communicate') loadCommHistory();
+    if (tabId === 'strategies') loadStrategies();
+}
+
+// INIT
+updateDashboard();
+loadContentSelect();
+loadAILog();
+loadSharedLog();
+setInterval(updateDashboard, 5000);
+</script>
+</body>
+</html>
