@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus OS - Professional Platform</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{font-family:sans-serif;background:#0f172a;color:#e2e8f0;margin:0}
+.glass{background:rgba(30,41,59,0.8);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.1)}
+.tab-active{border-bottom:3px solid #38bdf8;color:#38bdf8}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:100;justify-content:center;align-items:center;padding:20px}
+.modal.active{display:flex}
+.modal-content{background:#1e293b;padding:30px;border-radius:12px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto}
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<header class="glass sticky top-0 z-40 px-4 py-3 flex justify-between items-center">
+<h1 class="text-lg font-bold text-sky-400">🚀 NEXUS OS <span class="text-xs bg-green-900 text-green-300 px-2 py-1 rounded ml-2">PROFESSIONAL</span></h1>
+<div class="flex gap-2">
+<button onclick="openInquiryModal()" class="text-xs bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded">📧 Inquiry</button>
+<button onclick="openAdminModal()" id="admin-btn" class="text-xs bg-slate-700 hover:bg-slate-600 text-white px-3 py-2 rounded">🔐 Admin</button>
+</div>
+</header>
+
+<nav class="flex border-b border-slate-700 bg-slate-900 overflow-x-auto text-sm">
+<button onclick="switchTab('dashboard')" class="tab-btn tab-active px-4 py-3 font-semibold whitespace-nowrap">📊 Dashboard</button>
+<button onclick="switchTab('ai')" class="tab-btn px-4 py-3 font-semibold whitespace-nowrap">🤖 AI</button>
+<button onclick="switchTab('share')" class="tab-btn px-4 py-3 font-semibold whitespace-nowrap">📤 Share</button>
+<button onclick="switchTab('settle')" class="tab-btn px-4 py-3 font-semibold whitespace-nowrap">💰 Payment</button>
+<button onclick="switchTab('referral')" class="tab-btn px-4 py-3 font-semibold whitespace-nowrap">👥 Referral</button>
+</nav>
+
+<main class="flex-1 p-4 max-w-6xl mx-auto w-full space-y-4">
+
+<!-- DASHBOARD -->
+<div id="view-dashboard" class="tab-view space-y-4">
+<div class="glass p-4 rounded-lg bg-gradient-to-r from-blue-900/50 to-purple-900/50">
+<h3 class="text-sm font-bold mb-3">💰 Revenue Overview</h3>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+<div class="bg-slate-900/70 p-3 rounded-lg border-l-4 border-sky-500"><p class="text-xs text-slate-400">Generated</p><p class="text-xl font-bold text-sky-400" id="total-generated">₹0</p></div>
+<div class="bg-slate-900/70 p-3 rounded-lg border-l-4 border-green-500"><p class="text-xs text-slate-400">Received</p><p class="text-xl font-bold text-green-400" id="total-received">₹0</p></div>
+<div class="bg-slate-900/70 p-3 rounded-lg border-l-4 border-emerald-500"><p class="text-xs text-slate-400">Settled</p><p class="text-xl font-bold text-emerald-400" id="settled-amount">₹0</p></div>
+<div class="bg-slate-900/70 p-3 rounded-lg border-l-4 border-yellow-500"><p class="text-xs text-slate-400">Pending</p><p class="text-xl font-bold text-yellow-400" id="pending-amount">₹0</p></div>
+</div>
+</div>
+
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">📈 Platform Revenue</h3>
+<canvas id="platformChart" height="100"></canvas>
+<div id="platform-stats" class="space-y-2 mt-3"></div>
+</div>
+
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">🔒 Security & Transparency</h3>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+<div class="bg-slate-800 p-2 rounded text-center">🔐 2FA Protected</div>
+<div class="bg-slate-800 p-2 rounded text-center">🛡️ SSL Encrypted</div>
+<div class="bg-slate-800 p-2 rounded text-center">📜 Activity Logged</div>
+<div class="bg-slate-800 p-2 rounded text-center">⚖️ GDPR Compliant</div>
+</div>
+</div>
+</div>
+
+<!-- AI -->
+<div id="view-ai" class="tab-view hidden space-y-4">
+<div class="glass p-5 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">🤖 AI Content Generator</h3>
+<input type="text" id="ai-topic" class="w-full bg-slate-900 border border-slate-700 rounded p-3 text-sm text-white mb-3" placeholder="Enter topic...">
+<select id="ai-industry" class="w-full bg-slate-900 border border-slate-700 rounded p-3 text-sm text-white mb-4">
+<option>Technology</option><option>Finance</option><option>Health</option><option>Education</option><option>Entertainment</option>
+</select>
+<button onclick="generateAI()" id="ai-btn" class="w-full bg-purple-600 text-white p-3 rounded font-semibold">🎯 Generate AI Content</button>
+<div id="ai-result" class="hidden mt-4 bg-slate-900 p-4 rounded-lg">
+<h4 class="font-bold text-white mb-2" id="ai-title"></h4>
+<p class="text-slate-300 text-sm mb-4" id="ai-desc"></p>
+<div class="grid grid-cols-2 gap-3 text-center">
+<div class="bg-slate-800 p-3 rounded"><p class="text-xs text-slate-400">Views</p><p class="font-bold text-sky-400" id="ai-views">0</p></div>
+<div class="bg-slate-800 p-3 rounded"><p class="text-xs text-slate-400">Revenue</p><p class="font-bold text-green-400" id="ai-rev">₹0</p></div>
+</div>
+</div>
+</div>
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">📜 Content History</h3>
+<div id="ai-log" class="space-y-2 max-h-96 overflow-y-auto"></div>
+</div>
+</div>
+
+<!-- SHARE -->
+<div id="view-share" class="tab-view hidden space-y-4">
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">📤 Share to Platforms</h3>
+<select id="share-content" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white mb-3"></select>
+<select id="share-platform" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white mb-4">
+<option>YouTube</option><option>TikTok</option><option>Instagram</option><option>X (Twitter)</option><option>LinkedIn</option><option>Facebook</option><option>Medium</option><option>Reddit</option>
+</select>
+<button onclick="shareContent()" class="w-full bg-sky-600 text-white p-2 rounded font-semibold">🚀 Share Now</button>
+</div>
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">📋 Shared Content</h3>
+<div id="shared-log" class="space-y-2 max-h-96 overflow-y-auto"></div>
+</div>
+</div>
+
+<!-- SETTLEMENT -->
+<div id="view-settle" class="tab-view hidden space-y-4">
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">💳 Generate Payment Link</h3>
+<div class="space-y-3">
+<input type="number" id="payment-amount" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white" placeholder="Amount in INR" min="1">
+<input type="email" id="customer-email" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white" placeholder="Customer Email">
+<select id="payment-purpose" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white">
+<option value="consultation">Consultation</option><option value="course">Course</option><option value="product">Product</option><option value="service">Service</option><option value="general">General</option>
+</select>
+<button onclick="createPaymentLink()" id="create-link-btn" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white p-3 rounded font-semibold">🔗 Generate Payment Link</button>
+</div>
+<div id="payment-link-result" class="hidden mt-3 bg-green-900/30 border border-green-500 p-3 rounded">
+<a id="payment-link-url" href="#" target="_blank" class="block bg-slate-900 p-2 rounded text-sky-400 text-xs break-all mb-2"></a>
+<button onclick="copyPaymentLink()" class="w-full bg-sky-600 text-white p-2 rounded text-xs">📋 Copy Link</button>
+</div>
+</div>
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">📜 Payment History</h3>
+<div id="payment-history" class="space-y-2 max-h-64 overflow-y-auto"></div>
+</div>
+</div>
+
+<!-- REFERRAL -->
+<div id="view-referral" class="tab-view hidden space-y-4">
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">👥 Referral Program - Earn Commissions</h3>
+<p class="text-xs text-slate-400 mb-3">Share your unique referral code and earn commissions on every successful transaction from your network.</p>
+<input type="email" id="referral-email" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white mb-3" placeholder="Your email">
+<input type="text" id="referral-code-input" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white mb-3" placeholder="Referred by code (optional)">
+<button onclick="generateReferral()" class="w-full bg-gradient-to-r from-pink-600 to-purple-600 text-white p-3 rounded font-semibold">🎁 Generate Referral Code</button>
+<div id="referral-result" class="hidden mt-3 bg-purple-900/30 border border-purple-500 p-3 rounded">
+<p class="text-xs text-purple-400 mb-2">Your Referral Code:</p>
+<p class="text-2xl font-bold text-white mb-2" id="referral-code"></p>
+<p class="text-xs text-slate-400 mb-2">Share URL:</p>
+<a id="referral-url" href="#" class="block bg-slate-900 p-2 rounded text-sky-400 text-xs break-all"></a>
+</div>
+</div>
+<div class="glass p-4 rounded-lg">
+<h3 class="text-sm font-semibold mb-3">💼 Commission Structure (Fair & Transparent)</h3>
+<div class="space-y-2 text-sm">
+<div class="flex justify-between bg-slate-800 p-3 rounded"><span>Direct Referral (Level 1)</span><span class="text-green-400 font-bold">10%</span></div>
+<div class="flex justify-between bg-slate-800 p-3 rounded"><span>2nd Level (Upline)</span><span class="text-green-400 font-bold">5%</span></div>
+<div class="flex justify-between bg-slate-800 p-3 rounded"><span>3rd Level</span><span class="text-green-400 font-bold">2%</span></div>
+</div>
+<p class="text-xs text-slate-400 mt-3">All commissions are paid monthly. Transparent tracking in your dashboard.</p>
+</div>
+</div>
+
+</main>
+
+<footer class="glass mt-8 p-4 text-center text-xs text-slate-400">
+<div class="flex justify-center gap-4 mb-2">
+<a href="/privacy" class="hover:text-white">🔒 Privacy Policy</a>
+<a href="/terms" class="hover:text-white">📜 Terms of Service</a>
+<a href="#" onclick="openInquiryModal()" class="hover:text-white">📧 Contact</a>
+</div>
+<p>© 2026 Nexus OS. Secure • Transparent • Fair • Professional</p>
+</footer>
+
+<!-- INQUIRY MODAL -->
+<div id="inquiry-modal" class="modal">
+<div class="modal-content">
+<h2 class="text-xl font-bold text-purple-400 mb-2">📧 Contact / Inquiry</h2>
+<p class="text-xs text-slate-400 mb-3">Our AI assistant responds instantly. Human follow-up within 24 hours. All inquiries are logged with IP for security.</p>
+<input type="text" id="inquiry-name" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white mb-2" placeholder="Your Name *">
+<input type="email" id="inquiry-email" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white mb-2" placeholder="Email *">
+<input type="text" id="inquiry-subject" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white mb-2" placeholder="Subject">
+<select id="inquiry-category" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white mb-2">
+<option value="general">General Inquiry</option>
+<option value="revenue">Revenue Question</option>
+<option value="payment">Payment Issue</option>
+<option value="technical">Technical Support</option>
+<option value="partnership">Partnership</option>
+</select>
+<textarea id="inquiry-message" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white mb-3" placeholder="Your message *" rows="4"></textarea>
+<button onclick="submitInquiry()" class="w-full bg-purple-600 text-white p-3 rounded font-semibold mb-2">📨 Submit Inquiry</button>
+<button onclick="closeModal('inquiry-modal')" class="w-full bg-slate-700 text-white p-2 rounded text-sm">Cancel</button>
+<div id="inquiry-response" class="hidden mt-3 bg-green-900/30 border border-green-500 p-3 rounded">
+<p class="text-xs text-green-400 mb-2">🤖 AI Assistant Response:</p>
+<p class="text-sm text-white" id="ai-response-text"></p>
+<p class="text-xs text-slate-400 mt-2">Response Time: <span id="response-time"></span>s | Ref: #<span id="inquiry-id"></span></p>
+</div>
+</div>
+</div>
+
+<!-- ADMIN LOGIN MODAL -->
+<div id="admin-login-modal" class="modal">
+<div class="modal-content">
+<h2 class="text-xl font-bold text-sky-400 mb-4">🔐 Admin Login</h2>
+<input type="text" id="admin-username" class="w-full bg-slate-900 border border-slate-700 rounded p-3 text-sm text-white mb-3" placeholder="Username">
+<input type="password" id="admin-password" class="w-full bg-slate-900 border border-slate-700 rounded p-3 text-sm text-white mb-3" placeholder="Password">
+<div id="totp-section" class="hidden">
+<input type="text" id="admin-totp" class="w-full bg-slate-900 border border-slate-700 rounded p-3 text-sm text-white mb-3" placeholder="2FA Code (6 digits)">
+</div>
+<button onclick="adminLogin()" class="w-full bg-sky-600 text-white p-3 rounded font-semibold mb-2">Login</button>
+<button onclick="closeModal('admin-login-modal')" class="w-full bg-slate-700 text-white p-2 rounded text-sm">Cancel</button>
+<p class="text-xs text-slate-500 mt-3 text-center">Default: admin / Admin@12345</p>
+</div>
+</div>
+
+<!-- ADMIN PANEL MODAL -->
+<div id="admin-panel-modal" class="modal">
+<div class="modal-content" style="max-width:800px">
+<div class="flex justify-between items-center mb-4">
+<h2 class="text-xl font-bold text-sky-400">⚙️ Admin Dashboard</h2>
+<button onclick="logoutAdmin()" class="text-xs bg-red-600 text-white px-3 py-1 rounded">Logout</button>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4">
+<div class="bg-slate-800 p-3 rounded text-center"><p class="text-xs text-slate-400">Inquiries</p><p class="font-bold text-lg" id="admin-inquiries">0</p></div>
+<div class="bg-slate-800 p-3 rounded text-center"><p class="text-xs text-slate-400">Today Logs</p><p class="font-bold text-lg" id="admin-logs">0</p></div>
+<div class="bg-slate-800 p-3 rounded text-center"><p class="text-xs text-slate-400">Payments</p><p class="font-bold text-lg" id="admin-payments">0</p></div>
+<div class="bg-slate-800 p-3 rounded text-center"><p class="text-xs text-slate-400">Referrals</p><p class="font-bold text-lg" id="admin-referrals">0</p></div>
+</div>
+<div class="flex gap-2 mb-4">
+<button onclick="showAdminTab('logs')" class="flex-1 bg-slate-700 text-white p-2 rounded text-xs">📜 Logs</button>
+<button onclick="showAdminTab('inquiries')" class="flex-1 bg-slate-700 text-white p-2 rounded text-xs">📧 Inquiries</button>
+<button onclick="showAdminTab('security')" class="flex-1 bg-slate-700 text-white p-2 rounded text-xs">🔒 Security</button>
+</div>
+<div id="admin-content" class="max-h-96 overflow-y-auto"></div>
+</div>
+</div>
+
+<script>
+let adminToken = localStorage.getItem('admin_token');
+
+async function apiCall(endpoint, method='GET', data=null, auth=false) {
+    const options = {method, headers: {'Content-Type': 'application/json'}};
+    if (auth && adminToken) options.headers['Authorization'] = `Bearer ${adminToken}`;
+    if (data) options.body = JSON.stringify(data);
+    
+    const res = await fetch(endpoint, options);
+    const text = await res.text();
+    
+    if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
+        throw new Error("Server returned HTML. Check backend logs.");
+    }
+    
+    try {
+        return JSON.parse(text);
+    } catch (e) {
+        throw new Error("Invalid response: " + text.substring(0, 100));
+    }
+}
+
+// --- DASHBOARD ---
+async function updateDashboard() {
+    try {
+        const data = await apiCall('/api/dashboard');
+        document.getElementById('total-generated').innerText = '₹' + data.total_generated.toFixed(2);
+        document.getElementById('total-received').innerText = '₹' + data.total_received.toFixed(2);
+        document.getElementById('settled-amount').innerText = '₹' + data.settled.toFixed(2);
+        document.getElementById('pending-amount').innerText = '₹' + data.pending.toFixed(2);
+        
+        let html = '';
+        for (const [platform, stats] of Object.entries(data.platforms)) {
+            html += `<div class="flex justify-between items-center bg-slate-800 p-3 rounded"><span>${stats.icon} ${platform}</span><span class="text-green-400 font-bold">₹${stats.revenue.toFixed(2)}</span></div>`;
+        }
+        document.getElementById('platform-stats').innerHTML = html || '<p class="text-xs text-slate-500 text-center">No data yet</p>';
+        
+        if (Object.keys(data.platforms).length > 0) {
+            const ctx = document.getElementById('platformChart').getContext('2d');
+            if (window.myChart) window.myChart.destroy();
+            window.myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {labels: Object.keys(data.platforms), datasets: [{label: 'Revenue (₹)', data: Object.values(data.platforms).map(x => x.revenue.toFixed(2)), backgroundColor: '#38bdf8'}]},
+                options: {responsive: true, plugins: {legend: {display: false}}}
+            });
+        }
+    } catch(e) { console.error(e); }
+}
+
+// --- AI ---
+async function generateAI() {
+    const topic = document.getElementById('ai-topic').value.trim() || "Tech";
+    const industry = document.getElementById('ai-industry').value;
+    const btn = document.getElementById('ai-btn');
+    btn.innerText = "Generating..."; btn.disabled = true;
+    try {
+        const data = await apiCall('/api/generate-ai', 'POST', {topic, industry});
+        if (data.status === 'success') {
+            document.getElementById('ai-result').classList.remove('hidden');
+            document.getElementById('ai-title').innerText = data.title;
+            document.getElementById('ai-desc').innerText = data.description;
+            document.getElementById('ai-views').innerText = data.metrics.views.toLocaleString();
+            document.getElementById('ai-rev').innerText = '₹' + data.metrics.revenue.toFixed(2);
+            loadContentSelect(); loadAILog();
+        }
+    } catch(e) { alert('Error: ' + e.message); }
+    btn.innerText = "🎯 Generate AI Content"; btn.disabled = false;
+}
+
+async function loadAILog() {
+    try {
+        const data = await apiCall('/api/ai-content');
+        document.getElementById('ai-log').innerHTML = data.map(c => 
+            `<div class="bg-slate-800 p-3 rounded"><div class="font-medium text-sm">${c.title}</div><div class="text-xs text-slate-400">${c.industry}</div><div class="flex justify-between text-xs mt-1"><span class="text-sky-400">${c.views.toLocaleString()} views</span><span class="text-green-400">₹${c.revenue.toFixed(2)}</span></div></div>`
+        ).join('') || '<p class="text-xs text-slate-500 text-center">No content yet</p>';
+    } catch(e) {}
+}
+
+async function loadContentSelect() {
+    try {
+        const data = await apiCall('/api/ai-content');
+        document.getElementById('share-content').innerHTML = data.map(c => `<option value="${c.id}">${c.title} (₹${c.revenue.toFixed(2)})</option>`).join('') || '<option>No content</option>';
+    } catch(e) {}
+}
+
+// --- SHARE ---
+async function shareContent() {
+    const cid = parseInt(document.getElementById('share-content').value);
+    const platform = document.getElementById('share-platform').value;
+    if (!cid) return alert("Generate content first");
+    try {
+        const data = await apiCall('/api/share-content', 'POST', {content_id: cid, platform});
+        if (data.status === 'success') { alert(`✅ Shared to ${platform}!`); loadSharedLog(); }
+    } catch(e) { alert('Error: ' + e.message); }
+}
+
+async function loadSharedLog() {
+    try {
+        const data = await apiCall('/api/shared-content');
+        document.getElementById('shared-log').innerHTML = data.map(s => {
+            const action = s.status === 'pending' 
+                ? `<button onclick="monetizeContent(${s.id})" class="bg-yellow-600 text-white px-2 py-1 rounded text-xs">💰 Monetize</button>`
+                : `<span class="text-green-400 text-xs">✅ ₹${s.actual_revenue.toFixed(2)}</span>`;
+            return `<div class="bg-slate-800 p-3 rounded"><div class="flex justify-between mb-1"><span class="font-medium text-sm">${s.platform}</span>${action}</div><p class="text-xs text-slate-400">${s.title}</p></div>`;
+        }).join('') || '<p class="text-xs text-slate-500 text-center">No shares yet</p>';
+    } catch(e) {}
+}
+
+async function monetizeContent(shareId) {
+    const views = parseInt(prompt("Actual views:", "10000"));
+    const revenue = parseFloat(prompt("Revenue (₹):", "50"));
+    if (!views || !revenue) return;
+    try {
+        const data = await apiCall('/api/monetize-content', 'POST', {share_id: shareId, actual_views: views, actual_revenue: revenue});
+        if (data.status === 'success') { alert("✅ Monetized!"); loadSharedLog(); updateDashboard(); }
+    } catch(e) { alert('Error: ' + e.message); }
+}
+
+// --- PAYMENT ---
+async function createPaymentLink() {
+    const amount = parseFloat(document.getElementById('payment-amount').value);
+    const email = document.getElementById('customer-email').value;
+    const purpose = document.getElementById('payment-purpose').value;
+    if (!amount || amount <= 0) return alert("Enter valid amount");
+    const btn = document.getElementById('create-link-btn');
+    btn.innerText = "⏳ Generating..."; btn.disabled = true;
+    try {
+        const data = await apiCall('/api/create-payment-link', 'POST', {amount, customer_email: email || null, purpose});
+        if (data.status === 'success') {
+            document.getElementById('payment-link-result').classList.remove('hidden');
+            document.getElementById('payment-link-url').href = data.payment_link_url;
+            document.getElementById('payment-link-url').innerText = data.payment_link_url;
+            alert(`✅ Link Generated: ₹${amount}`);
+            loadPaymentHistory();
+        }
+    } catch(e) { alert("Error: " + e.message); }
+    btn.innerText = "🔗 Generate Payment Link"; btn.disabled = false;
+}
+
+function copyPaymentLink() {
+    navigator.clipboard.writeText(document.getElementById('payment-link-url').href);
+    alert("✅ Copied!");
+}
+
+async function loadPaymentHistory() {
+    try {
+        const data = await apiCall('/api/payments');
+        document.getElementById('payment-history').innerHTML = data.map(p => {
+            const color = p.status === 'paid' ? 'text-green-400' : 'text-yellow-400';
+            return `<div class="bg-slate-800 p-3 rounded"><div class="flex justify-between"><span class="font-bold">₹${p.amount.toFixed(2)}</span><span class="${color} text-xs">${p.status}</span></div><div class="text-xs text-slate-400">${p.purpose} | ${p.created_at}</div></div>`;
+        }).join('') || '<p class="text-xs text-slate-500 text-center">No payments yet</p>';
+    } catch(e) {}
+}
+
+// --- REFERRAL ---
+async function generateReferral() {
+    const email = document.getElementById('referral-email').value;
+    const referredBy = document.getElementById('referral-code-input').value;
+    if (!email) return alert("Enter email");
+    try {
+        const data = await apiCall('/api/referral/generate', 'POST', {email, referred_by: referredBy || null});
+        if (data.status === 'success') {
+            document.getElementById('referral-result').classList.remove('hidden');
+            document.getElementById('referral-code').innerText = data.referral_code;
+            document.getElementById('referral-url').href = data.referral_url;
+            document.getElementById('referral-url').innerText = data.referral_url;
+        }
+    } catch(e) { alert("Error: " + e.message); }
+}
+
+// --- INQUIRY ---
+function openInquiryModal() {
+    document.getElementById('inquiry-modal').classList.add('active');
+}
+
+async function submitInquiry() {
+    const name = document.getElementById('inquiry-name').value;
+    const email = document.getElementById('inquiry-email').value;
+    const subject = document.getElementById('inquiry-subject').value;
+    const message = document.getElementById('inquiry-message').value;
+    const category = document.getElementById('inquiry-category').value;
+    
+    if (!name || !email || !message) return alert("Fill all required fields");
+    
+    try {
+        const data = await apiCall('/api/inquiry', 'POST', {name, email, subject, message, category});
+        if (data.status === 'success') {
+            document.getElementById('inquiry-response').classList.remove('hidden');
+            document.getElementById('ai-response-text').innerText = data.ai_response;
+            document.getElementById('response-time').innerText = data.response_time.toFixed(2);
+            document.getElementById('inquiry-id').innerText = data.inquiry_id;
+        }
+    } catch(e) { alert("Error: " + e.message); }
+}
+
+// --- ADMIN ---
+function openAdminModal() {
+    if (adminToken) {
+        openAdminPanel();
+    } else {
+        document.getElementById('admin-login-modal').classList.add('active');
+    }
+}
+
+async function adminLogin() {
+    const username = document.getElementById('admin-username').value;
+    const password = document.getElementById('admin-password').value;
+    const totp = document.getElementById('admin-totp').value;
+    
+    if (!username || !password) return alert("Enter credentials");
+    
+    try {
+        const data = await apiCall('/api/auth/login', 'POST', {username, password, totp_code: totp || null});
+        
+        if (data.status === '2fa_required') {
+            document.getElementById('totp-section').classList.remove('hidden');
+            alert("Enter 2FA code from your authenticator app");
+            return;
+        }
+        
+        if (data.status === 'success') {
+            adminToken = data.token;
+            localStorage.setItem('admin_token', adminToken);
+            closeModal('admin-login-modal');
+            document.getElementById('admin-btn').innerText = '⚙️ Admin Panel';
+            openAdminPanel();
+        }
+    } catch(e) { alert("Login failed: " + e.message); }
+}
+
+function logoutAdmin() {
+    adminToken = null;
+    localStorage.removeItem('admin_token');
+    document.getElementById('admin-btn').innerText = '🔐 Admin';
+    closeModal('admin-panel-modal');
+}
+
+async function openAdminPanel() {
+    document.getElementById('admin-panel-modal').classList.add('active');
+    try {
+        const data = await apiCall('/api/admin/dashboard', 'GET', null, true);
+        document.getElementById('admin-inquiries').innerText = data.pending_inquiries;
+        document.getElementById('admin-logs').innerText = data.today_logs;
+        document.getElementById('admin-payments').innerText = data.total_payments;
+        document.getElementById('admin-referrals').innerText = data.total_referrals;
+        showAdminTab('logs');
+    } catch(e) { alert("Error: " + e.message); logoutAdmin(); }
+}
+
+async function showAdminTab(tab) {
+    const content = document.getElementById('admin-content');
+    if (tab === 'logs') {
+        try {
+            const data = await apiCall('/api/admin/logs?limit=50', 'GET', null, true);
+            content.innerHTML = data.map(l => 
+                `<div class="bg-slate-800 p-2 rounded mb-1 text-xs">
+                    <div class="flex justify-between"><span class="font-bold text-sky-400">${l.action}</span><span class="text-slate-500">${l.timestamp}</span></div>
+                    <div class="text-slate-400">${l.details}</div>
+                    <div class="text-slate-500">IP: ${l.ip_address} | ${l.user_type} | ${l.status}</div>
+                </div>`
+            ).join('');
+        } catch(e) { content.innerHTML = '<p class="text-red-400">Error loading logs</p>'; }
+    } else if (tab === 'inquiries') {
+        try {
+            const data = await apiCall('/api/admin/inquiries', 'GET', null, true);
+            content.innerHTML = data.map(i => 
+                `<div class="bg-slate-800 p-3 rounded mb-2">
+                    <div class="flex justify-between"><span class="font-bold">${i.name}</span><span class="text-xs text-green-400">${i.status}</span></div>
+                    <div class="text-xs text-slate-400">${i.email} | ${i.category} | IP: ${i.ip_address}</div>
+                    <div class="text-sm mt-1"><strong>${i.subject}:</strong> ${i.message.substring(0, 100)}...</div>
+                    <div class="text-xs text-slate-500 mt-1">AI Response: ${i.response_time?.toFixed(2)}s</div>
+                </div>`
+            ).join('') || '<p class="text-xs text-slate-500">No inquiries</p>';
+        } catch(e) { content.innerHTML = '<p class="text-red-400">Error</p>'; }
+    } else if (tab === 'security') {
+        content.innerHTML = `
+            <div class="space-y-3">
+                <div class="bg-slate-800 p-3 rounded">
+                    <p class="text-sm font-bold mb-2">🔒 Change Password</p>
+                    <input type="password" id="current-pwd" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-white mb-2" placeholder="Current Password">
+                    <input type="password" id="new-pwd" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-white mb-2" placeholder="New Password (min 6 chars)">
+                    <button onclick="changePassword()" class="w-full bg-sky-600 text-white p-2 rounded text-xs">Change Password</button>
+                </div>
+                <div class="bg-slate-800 p-3 rounded">
+                    <p class="text-sm font-bold mb-2">🔐 Setup 2FA (Google Authenticator)</p>
+                    <button onclick="setup2FA()" class="w-full bg-purple-600 text-white p-2 rounded text-xs">Enable 2FA</button>
+                    <div id="qr-display" class="mt-3 hidden text-center"></div>
+                </div>
+            </div>
+        `;
+    }
+}
+
+async function changePassword() {
+    const current = document.getElementById('current-pwd').value;
+    const newPwd = document.getElementById('new-pwd').value;
+    if (!current || !newPwd) return alert("Fill both fields");
+    if (newPwd.length < 6) return alert("Password must be at least 6 characters");
+    
+    try {
+        const data = await apiCall('/api/auth/change-password', 'POST', {current_password: current, new_password: newPwd}, true);
+        if (data.status === 'success') { 
+            alert("✅ Password changed! Please login again."); 
+            logoutAdmin(); 
+        }
+    } catch(e) { alert("Error: " + e.message); }
+}
+
+async function setup2FA() {
+    try {
+        const data = await apiCall('/api/auth/setup-2fa', 'POST', null, true);
+        if (data.status === 'success') {
+            const qrDiv = document.getElementById('qr-display');
+            qrDiv.classList.remove('hidden');
+            qrDiv.innerHTML = `<p class="text-xs text-slate-400 mb-2">Scan QR with Google Authenticator:</p><img src="${data.qr_code}" class="mx-auto mb-3" style="max-width:200px"><p class="text-xs text-slate-400 mb-2">Or enter manually: <code class="bg-slate-900 px-2 py-1 rounded">${data.secret}</code></p><input type="text" id="verify-2fa-code" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-white mb-2" placeholder="Enter 6-digit code to verify"><button onclick="verify2FA()" class="w-full bg-green-600 text-white p-2 rounded text-xs">Verify & Enable</button>`;
+        }
+    } catch(e) { alert("Error: " + e.message); }
+}
+
+async function verify2FA() {
+    const code = document.getElementById('verify-2fa-code').value;
+    if (!code) return alert("Enter code");
+    try {
+        const data = await apiCall(`/api/auth/verify-2fa?code=${code}`, 'POST', null, true);
+        if (data.status === 'success') { alert("✅ 2FA enabled successfully!"); }
+    } catch(e) { alert("Error: " + e.message); }
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+}
+
+function switchTab(tabId) {
+    document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+    document.getElementById('view-' + tabId).classList.remove('hidden');
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('tab-active'));
+    event.target.classList.add('tab-active');
+    if (tabId === 'ai') loadAILog();
+    if (tabId === 'share') { loadContentSelect(); loadSharedLog(); }
+    if (tabId === 'settle') loadPaymentHistory();
+}
+
+// INIT
+updateDashboard();
+loadContentSelect();
+loadAILog();
+loadSharedLog();
+setInterval(updateDashboard, 5000);
+
+if (adminToken) {
+    document.getElementById('admin-btn').innerText = '⚙️ Admin Panel';
+}
+</script>
+</body>
+</html>
